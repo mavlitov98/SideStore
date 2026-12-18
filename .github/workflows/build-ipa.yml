@@ -1,0 +1,37 @@
+name: Build IPA
+
+on:
+  push:
+    branches: [signin-fix]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: xcode-27
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+
+      - run: brew install ldid xcbeautify
+
+      - name: Setup Xcode
+        uses: maxim-lobanov/setup-xcode@v1.7.0
+        with:
+          xcode-version: "27.2"
+
+      - name: Build
+        shell: bash
+        run: |
+          set -eo pipefail
+          python3 scripts/ci/workflow.py build
+          shasum -a 256 SideStore.ipa
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: SideStore-ipa
+          path: SideStore.ipa
+          if-no-files-found: error
