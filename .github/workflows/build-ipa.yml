@@ -13,7 +13,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [macos-15-intel]
+        os: [macos-15-intel, macos-26]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -25,7 +25,29 @@ jobs:
           git -C Dependencies/SideSign apply --verbose "$PWD/patches/sidesign-client-app-name.patch"
           test "$(grep -cE '"capp"|X-Apple-Client-App-Name' Dependencies/SideSign/Sources/DeveloperPortal/Authentication.swift)" = 3
 
-      - run: brew install ldid xcbeautify
+      # Prebuilt binaries: Homebrew compiles these from source on Intel and fails on openssl
+      - name: Install ldid and xcbeautify
+        run: |
+          set -euo pipefail
+          if [ "$(uname -m)" = arm64 ]; then
+            A=arm64
+            LDID=99b8c3052c188184e259b9c512f8ceb7c40ca89e44c99bb96b38c4bd635ff4df
+            XCB=ed32972e41bc3aa19588f8b0f4a0209ef70c663ad60bbf4ad84a2de73355d637
+          else
+            A=x86_64
+            LDID=d15baf446b7908b202210f3d852e8ba794c6fba4d7f83fe55f9db89b2a2ff9f6
+            XCB=ba65e8efc2ebe8c6f13393aaeb88a0ff849278d9480ee1496affaa3db781ac6e
+          fi
+          T="$RUNNER_TEMP/tools"; mkdir -p "$T"; cd "$T"
+          curl -fsSL --retry 3 -o ldid "https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_macosx_$A"
+          curl -fsSL --retry 3 -o xcb.zip "https://github.com/cpisciotta/xcbeautify/releases/download/3.2.1/xcbeautify-3.2.1-$A-apple-macosx.zip"
+          echo "$LDID  ldid" | shasum -a 256 -c
+          echo "$XCB  xcb.zip" | shasum -a 256 -c
+          unzip -q xcb.zip -d xcb
+          mv "$(find xcb -type f -name xcbeautify | head -1)" xcbeautify
+          chmod +x ldid xcbeautify
+          ./xcbeautify --version
+          echo "$T" >> "$GITHUB_PATH"
 
       - name: Select newest Xcode
         run: |
