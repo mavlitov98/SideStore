@@ -1,0 +1,28 @@
+diff --git a/Sources/DeveloperPortal/Authentication.swift b/Sources/DeveloperPortal/Authentication.swift
+index 0b8e0f2..85bc341 100644
+--- a/Sources/DeveloperPortal/Authentication.swift
++++ b/Sources/DeveloperPortal/Authentication.swift
+@@ -33,6 +33,7 @@ public extension DeveloperPortal {
+             "pbe": false,
+             "prkgen": true,
+             "svct": customHeaders.grandSlam.service,
++            "capp": "Xcode", // Apple rejects sign-in with -20970 when the app is not named (since 2026-12-25)
+             "loc": anisetteData.locale,
+             "X-Apple-Locale": anisetteData.locale,
+             "X-Apple-I-MD": anisetteData.oneTimePassword,
+@@ -322,6 +323,7 @@ public extension DeveloperPortal {
+             "X-MMe-Client-Info": anisetteData.clientInfo,
+             "Accept": "*/*",
+             "User-Agent": h.grandSlam.userAgent,
++            "X-Apple-Client-App-Name": "Xcode",
+             "Connection": "close"
+         ]
+         headers.forEach { request.setValue($1, forHTTPHeaderField: $0) }
+@@ -906,6 +908,7 @@ public extension DeveloperPortal {
+             "Content-Type": "application/x-plist",
+             "User-Agent": h.developerServices.userAgent,
+             "X-Apple-App-Info": h.grandSlam.authApp,
++            "X-Apple-Client-App-Name": "Xcode",
+             "X-Xcode-Version": context.xcodeVersion,
+             "X-Apple-Identity-Token": encodedIdentityToken,
+             "X-Apple-I-MD": a.oneTimePassword,

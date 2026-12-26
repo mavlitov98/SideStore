@@ -13,12 +13,17 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [xcode-27, macos-26]
+        os: [macos-26]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
         with:
           submodules: recursive
+
+      - name: Apply SideSign sign-in patch
+        run: |
+          git -C Dependencies/SideSign apply --verbose "$PWD/patches/sidesign-client-app-name.patch"
+          test "$(grep -cE '"capp"|X-Apple-Client-App-Name' Dependencies/SideSign/Sources/DeveloperPortal/Authentication.swift)" = 3
 
       - run: brew install ldid xcbeautify
 
